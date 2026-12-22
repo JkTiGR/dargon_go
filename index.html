@@ -557,6 +557,28 @@
     #dragonGate .dg-foot {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 20px;border-top:1px solid #e4e9ef;color:#6e7b8c;font-size:11px;}
     #dragonGate .dg-photo-credit {margin:2px 0 0;font-size:10px;line-height:1.4;color:#788392;text-align:center;} #dragonGate .dg-photo-credit a{color:inherit;} #dragonGate .dg-done {text-align:center;}
     #dragonGate .dg-check {display:grid;place-items:center;width:68px;height:68px;margin:0 auto 17px;background:#e6f7ed;color:#168346;border-radius:50%;font-size:38px;font-weight:900;}
+
+    /* DRAGON GO own monochrome visitor check */
+    #dragonGate.dg-intro-mode {background:#f0f1f2;color:#171717;}
+    #dragonGate.dg-intro-mode .dg-card {width:min(100%,460px);background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible;}
+    #dragonGate.dg-intro-mode .dg-header, #dragonGate.dg-intro-mode .dg-foot {display:none;}
+    #dragonGate .dg-intro {padding:0;}
+    #dragonGate .dg-intro-brand {display:block;font-size:11px;font-weight:900;letter-spacing:2.4px;color:#505050;margin:0 0 4px;}
+    #dragonGate .dg-intro-title {font-size:26px;line-height:1.2;letter-spacing:-1px;color:#151515;margin:0 0 16px;font-weight:900;}
+    #dragonGate #dgNo {display:grid;grid-template-columns:34px minmax(0,1fr) 65px;align-items:center;gap:13px;width:100%;min-height:98px;padding:15px 16px;border:1px solid #aaa;border-radius:10px;background:#fff;color:#151515;text-align:left;box-shadow:0 2px 5px #0000000c;transition:background .15s,border-color .15s;}
+    #dragonGate #dgNo:hover {background:#fafafa;border-color:#3b3b3b;}
+    #dragonGate #dgNo:focus-visible {outline:2px solid #111;outline-offset:4px;}
+    #dragonGate #dgStatement {font-family:Arial,system-ui,sans-serif;font-size:clamp(15px,4.6vw,20px);font-weight:500;line-height:1.25;letter-spacing:-.2px;}
+    #dragonGate .dg-square {display:grid;place-items:center;width:32px;height:32px;border:2px solid #292929;border-radius:5px;transition:background .15s;background:white;color:white;font:900 27px/1 Arial,sans-serif;}
+    #dragonGate .dg-square span {opacity:0;}
+    #dragonGate #dgNo[aria-checked=true] .dg-square {background:#191919;}
+    #dragonGate #dgNo[aria-checked=true] .dg-square span {opacity:1;}
+    #dragonGate .dg-captcha-brand {display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;}
+    #dragonGate .dg-captcha-brand img {height:36px;width:36px;object-fit:contain;filter:grayscale(1) contrast(1.3);}
+    #dragonGate .dg-captcha-brand b {font-size:10px;letter-spacing:1px;}
+    #dragonGate .dg-captcha-brand small {font-size:8px;letter-spacing:.7px;color:#666;}
+    #dragonGate .dg-intro-note {font-size:11px;color:#666;margin:9px 1px 0;text-align:right;}
+    @media(max-width:350px){#dragonGate #dgNo{gap:8px;padding:12px 10px;grid-template-columns:30px minmax(0,1fr) 57px;} #dragonGate .dg-square{width:28px;height:28px;} }
     html.dragon-gated, html.dragon-gated body {overflow:hidden;}
     html.dragon-gated .landing, html.dragon-gated .intro-screen {visibility:hidden;}
     @media(max-height:680px){#dragonGate .dg-content{padding:16px 20px;} #dragonGate .dg-title{font-size:21px;} #dragonGate .dg-header{padding:10px 18px;} #dragonGate .dg-foot{padding:9px 18px;} #dragonGate .dg-note{margin-bottom:8px;} }
@@ -739,13 +761,18 @@
     })();
   </script>
 
-  <div id="dragonGate" role="dialog" aria-modal="true" aria-labelledby="dgQuestion">
+  <div id="dragonGate" class="dg-intro-mode" role="dialog" aria-modal="true" aria-labelledby="dgQuestion">
     <section class="dg-card">
       <header class="dg-header"><span class="dg-brand"><img src="logo-glass.png" alt=""> DRAGON GO</span><small>Проверка посетителя</small></header>
-      <div class="dg-content" id="dgQuestionPanel">
-        <h1 class="dg-title" id="dgQuestion">Вы не из Северной Кореи?</h1>
-        <p class="dg-note">Подтвердите, что вы человек.</p>
-        <div class="dg-buttons"><button type="button" id="dgYes">Да</button><button type="button" class="dg-primary" id="dgNo">Нет</button></div>
+      <div class="dg-content dg-intro" id="dgQuestionPanel">
+        <span class="dg-intro-brand">DRAGON GO</span>
+        <h1 class="dg-intro-title" id="dgQuestion">Visitor check</h1>
+        <button type="button" id="dgNo" role="checkbox" aria-checked="false" aria-labelledby="dgStatement">
+          <span class="dg-square" aria-hidden="true"><span>✓</span></span>
+          <span id="dgStatement">I'm not North Korean.</span>
+          <span class="dg-captcha-brand" aria-hidden="true"><img src="logo-glass.png" alt=""><b>DRAGON</b><small>GO CHECK</small></span>
+        </button>
+        <p class="dg-intro-note">Just a game. Everyone is welcome.</p>
       </div>
       <div class="dg-content" id="dgGame" hidden>
         <h2 class="dg-title" id="dgGameTitle" tabindex="-1">Побрейте Ким Чен Ына налысо</h2>
@@ -774,7 +801,7 @@
     const hair = document.createElement('canvas');
     hair.width=320; hair.height=320;
     const h = hair.getContext('2d', {willReadFrequently:true});
-    const KEY = 'dragon_playful_captcha_v2';
+    const KEY = 'dragon_playful_captcha_v3';
     let passed=false, total=0, dragging=false, last=null, complete=false, keyboardRow=0;
     try { passed=sessionStorage.getItem(KEY)==='1'; } catch(_) {}
     function unlock(){
@@ -858,12 +885,11 @@
     }
     function pos(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*320/r.width,y:(e.clientY-r.top)*320/r.height};}
     function stroke(e){const p=pos(e);if(last){const dist=Math.hypot(p.x-last.x,p.y-last.y);const steps=Math.max(1,Math.ceil(dist/8));for(let i=1;i<=steps;i++)erase(last.x+(p.x-last.x)*i/steps,last.y+(p.y-last.y)*i/steps);}else erase(p.x,p.y);last=p;update();}
-    async function openGame(){question.hidden=true;game.hidden=false;gate.setAttribute('aria-labelledby','dgGameTitle');$('dgGameTitle').focus();$('dgKeyboard').disabled=true;
+    async function openGame(){gate.classList.remove('dg-intro-mode');question.hidden=true;game.hidden=false;gate.setAttribute('aria-labelledby','dgGameTitle');$('dgGameTitle').focus();$('dgKeyboard').disabled=true;
       try{await photosReady;drawHair();$('dgKeyboard').disabled=false;}catch(e){success('Не удалось загрузить фото. Добро пожаловать!');}
     }
     function success(message){question.hidden=true;game.hidden=true;done.hidden=false;gate.setAttribute('aria-labelledby','dgSuccess');$('dgMessage').textContent=message;$('dgSuccess').focus();}
-    $('dgNo').addEventListener('click',openGame);
-    $('dgYes').addEventListener('click',()=>success('Добро пожаловать! Это всего лишь шутка.'));
+    $('dgNo').addEventListener('click',()=>{const check=$('dgNo');if(check.getAttribute('aria-checked')==='true')return;check.setAttribute('aria-checked','true');setTimeout(openGame,280);});
     $('dgFinish').addEventListener('click',()=>{if(complete)success('Новая причёска одобрена. Добро пожаловать!');});
     $('dgEnter').addEventListener('click',()=>{try{sessionStorage.setItem(KEY,'1');}catch(_){}unlock();main?.querySelector('a')?.focus();});
     canvas.addEventListener('pointerdown',e=>{if(complete||!imagesReady)return; e.preventDefault();dragging=true;last=null;canvas.setPointerCapture?.(e.pointerId);stroke(e);});
