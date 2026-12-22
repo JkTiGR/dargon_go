@@ -530,6 +530,38 @@
       }
     }
   </style>
+
+  <style>
+    #dragonGate[hidden], #dragonGate [hidden] { display:none !important; }
+    #dragonGate { position:fixed; inset:0; z-index:99999; display:grid; place-items:center; overflow-y:auto; padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom)); background:radial-gradient(ellipse at 50% 0,#1e263a,#090b13 78%); color:#192333; font:15px/1.45 Manrope,system-ui,sans-serif; color-scheme:light; }
+    #dragonGate * { box-sizing:border-box; }
+    #dragonGate .dg-card { width:min(100%,420px); margin:auto; border:1px solid #dfe4ec; background:#fff; border-radius:24px; overflow:hidden; box-shadow:0 24px 80px #0007; }
+    #dragonGate .dg-header { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; color:#fff; background:#1d3551; }
+    #dragonGate .dg-brand {display:flex;align-items:center;gap:9px;font-size:13px;font-weight:900;letter-spacing:1.2px;}
+    #dragonGate .dg-brand img { width:30px; height:30px; border-radius:8px; object-fit:cover; }
+    #dragonGate .dg-header small { color:#c4d8ea; font-size:11px; }
+    #dragonGate .dg-content {padding:22px;}
+    #dragonGate .dg-title {margin:0 0 8px;font-size:24px;line-height:1.2;color:#17253b;font-weight:900;letter-spacing:-.6px;}
+    #dragonGate .dg-note {margin:0 0 16px;color:#59677a;font-size:14px;}
+    #dragonGate .dg-buttons {display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    #dragonGate button {appearance:none;border:1px solid #dce2ea;border-radius:12px;min-height:48px;padding:11px 14px;background:#f3f6f9;color:#22354c;font:inherit;font-weight:800;cursor:pointer;touch-action:manipulation;}
+    #dragonGate button.dg-primary {background:#1e64d6;color:white;border-color:#1e64d6;}
+    #dragonGate button:focus-visible {outline:3px solid #75aaff;outline-offset:3px;}
+    #dragonGate button:disabled {opacity:.45;cursor:default;}
+    #dragonGate .dg-canvas {display:block;width:min(100%,34vh,290px);height:auto;aspect-ratio:1/1;margin:0 auto;object-fit:contain;border-radius:14px;background:#e8eef4;border:1px solid #d9e0e9;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none;}
+    #dragonGate .dg-progress {display:flex;align-items:center;justify-content:space-between;margin:10px 0 5px;color:#40536c;font-size:12px;font-weight:800;}
+    #dragonGate .dg-track {height:8px;background:#e4e9ef;border-radius:20px;overflow:hidden;}
+    #dragonGate .dg-fill {display:block;width:0%;height:100%;background:#1e64d6;transition:width .12s linear;}
+    #dragonGate .dg-continue {display:block;width:100%;margin-top:12px;}
+    #dragonGate .dg-access {font-size:12px;min-height:36px;margin-top:8px;width:100%;background:transparent;border:0;text-decoration:underline;color:#536579;}
+    #dragonGate .dg-foot {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 20px;border-top:1px solid #e4e9ef;color:#6e7b8c;font-size:11px;}
+    #dragonGate .dg-done {text-align:center;}
+    #dragonGate .dg-check {display:grid;place-items:center;width:68px;height:68px;margin:0 auto 17px;background:#e6f7ed;color:#168346;border-radius:50%;font-size:38px;font-weight:900;}
+    html.dragon-gated, html.dragon-gated body {overflow:hidden;}
+    html.dragon-gated .landing, html.dragon-gated .intro-screen {visibility:hidden;}
+    @media(max-height:680px){#dragonGate .dg-content{padding:16px 20px;} #dragonGate .dg-title{font-size:21px;} #dragonGate .dg-header{padding:10px 18px;} #dragonGate .dg-foot{padding:9px 18px;} #dragonGate .dg-note{margin-bottom:8px;} }
+    @media(prefers-reduced-motion:reduce){#dragonGate .dg-fill{transition:none;}}
+  </style>
 </head>
 <body class="dragon-entry dragon-entry-qr">
   <div class="intro-screen" aria-hidden="true"></div>
@@ -705,6 +737,123 @@
       androidButton?.addEventListener("click", handleAndroidInstall);
       iphoneButton?.addEventListener("click", handleIphoneInstall);
     })();
+  </script>
+
+  <div id="dragonGate" role="dialog" aria-modal="true" aria-labelledby="dgQuestion">
+    <section class="dg-card">
+      <header class="dg-header"><span class="dg-brand"><img src="logo-glass.png" alt=""> DRAGON GO</span><small>Проверка посетителя</small></header>
+      <div class="dg-content" id="dgQuestionPanel">
+        <h1 class="dg-title" id="dgQuestion">Вы не из Северной Кореи?</h1>
+        <p class="dg-note">Подтвердите, что вы человек.</p>
+        <div class="dg-buttons"><button type="button" id="dgYes">Да</button><button type="button" class="dg-primary" id="dgNo">Нет</button></div>
+      </div>
+      <div class="dg-content" id="dgGame" hidden>
+        <h2 class="dg-title" id="dgGameTitle" tabindex="-1">Побрейте Ким Чен Ына налысо</h2>
+        <p class="dg-note">Проведите пальцем или мышкой по волосам на рисунке.</p>
+        <canvas id="dgCanvas" class="dg-canvas" width="320" height="320" aria-label="Карикатура Ким Чен Ына с волосами; удалите волосы движением пальца"></canvas>
+        <div class="dg-progress"><span>Готово</span><span id="dgPercent">0%</span></div>
+        <div class="dg-track" role="progressbar" aria-label="Прогресс стрижки" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="dg-fill" id="dgFill"></span></div>
+        <button type="button" class="dg-primary dg-continue" id="dgFinish" disabled>Подтвердить</button>
+        <button type="button" class="dg-access" id="dgKeyboard">Брить по полоскам (без свайпа)</button>
+      </div>
+      <div class="dg-content dg-done" id="dgDone" hidden>
+        <div class="dg-check" aria-hidden="true">✓</div>
+        <h2 class="dg-title" id="dgSuccess" tabindex="-1">Проверка пройдена!</h2>
+        <p class="dg-note" id="dgMessage">Новая причёска одобрена. Добро пожаловать!</p>
+        <button type="button" class="dg-primary dg-continue" id="dgEnter">Войти в DRAGON GO</button>
+      </div>
+      <footer class="dg-foot"><span>Шуточная CAPTCHA • не проверка гражданства</span><span>DRAGON</span></footer>
+    </section>
+  </div>
+  <script>
+  (() => {
+    const $ = id => document.getElementById(id);
+    const gate = $('dragonGate'), main = document.querySelector('.landing');
+    const question = $('dgQuestionPanel'), game = $('dgGame'), done = $('dgDone');
+    const canvas = $('dgCanvas'), ctx = canvas.getContext('2d', {willReadFrequently:true});
+    const hair = document.createElement('canvas');
+    hair.width=320; hair.height=320;
+    const h = hair.getContext('2d', {willReadFrequently:true});
+    const KEY = 'dragon_playful_captcha_v1';
+    let passed=false, total=0, dragging=false, last=null, complete=false, keyboardRow=0;
+    try { passed=sessionStorage.getItem(KEY)==='1'; } catch(_) {}
+    function unlock(){
+      gate.hidden=true; document.documentElement.classList.remove('dragon-gated');
+      if(main) {main.inert=false;main.removeAttribute('aria-hidden');}
+    }
+    if(passed){unlock();return;}
+    document.documentElement.classList.add('dragon-gated');
+    if(main){main.inert=true;main.setAttribute('aria-hidden','true');}
+    function shape(c,fill,stroke,draw,width=2){
+      c.beginPath();draw(c);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}
+    }
+    function ellipse(c,x,y,rx,ry,fill,stroke,width=2){shape(c,fill,stroke,p=>p.ellipse(x,y,rx,ry,0,0,Math.PI*2),width);}
+    function drawPortrait(){
+      ctx.clearRect(0,0,320,320);
+      const bg=ctx.createLinearGradient(0,0,320,320);bg.addColorStop(0,'#f2f6fb');bg.addColorStop(1,'#c9d8e6');ctx.fillStyle=bg;ctx.fillRect(0,0,320,320);
+      ellipse(ctx,160,158,119,119,'#e2eaf2',null);
+      // Mao-style jacket, collar and broad neck.
+      shape(ctx,'#1e293a','#18212f',p=>{p.moveTo(20,320);p.quadraticCurveTo(38,252,113,242);p.lineTo(121,222);p.lineTo(199,222);p.lineTo(207,242);p.quadraticCurveTo(282,252,300,320);p.closePath();},2);
+      shape(ctx,'#e7b18c','#b47d61',p=>{p.moveTo(121,218);p.lineTo(199,218);p.lineTo(206,248);p.quadraticCurveTo(160,265,114,248);p.closePath();},1.8);
+      shape(ctx,'#2b394a','#101b2c',p=>{p.moveTo(111,242);p.lineTo(160,267);p.lineTo(209,242);p.lineTo(216,272);p.lineTo(160,279);p.lineTo(104,272);p.closePath();});
+      ctx.strokeStyle='#101b2c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(160,279);ctx.lineTo(160,320);ctx.stroke();
+      [290,309].forEach(y=>ellipse(ctx,160,y,2.8,2.8,'#6b7884',null));
+      // Ears, bald scalp and soft shaded cheeks.
+      ellipse(ctx,77,159,14,23,'#e9b28e','#ab775d');ellipse(ctx,243,159,14,23,'#e9b28e','#ab775d');
+      const skin=ctx.createLinearGradient(80,70,240,250);skin.addColorStop(0,'#f9d2ad');skin.addColorStop(.62,'#efbd98');skin.addColorStop(1,'#d99c7d');
+      shape(ctx,skin,'#a56d54',p=>{p.moveTo(160,43);p.bezierCurveTo(103,42,80,86,78,139);p.bezierCurveTo(72,194,98,235,137,245);p.quadraticCurveTo(160,253,183,245);p.bezierCurveTo(222,235,248,194,242,139);p.bezierCurveTo(240,86,217,42,160,43);p.closePath();},2.2);
+      ellipse(ctx,112,182,20,14,'#e5a58b',null);ellipse(ctx,208,182,20,14,'#e5a58b',null);
+      // Brows, small narrow eyes, nose and amused smile.
+      shape(ctx,'#302d2c',null,p=>{p.moveTo(101,139);p.quadraticCurveTo(117,130,136,140);p.lineTo(135,145);p.quadraticCurveTo(117,138,101,145);p.closePath();});
+      shape(ctx,'#302d2c',null,p=>{p.moveTo(184,140);p.quadraticCurveTo(203,130,219,139);p.lineTo(219,145);p.quadraticCurveTo(203,138,185,145);p.closePath();});
+      shape(ctx,'#fff5dd','#855d4f',p=>{p.moveTo(100,154);p.quadraticCurveTo(117,146,137,154);p.quadraticCurveTo(118,165,100,154);p.closePath();},1.6);
+      shape(ctx,'#fff5dd','#855d4f',p=>{p.moveTo(183,154);p.quadraticCurveTo(203,146,220,154);p.quadraticCurveTo(202,165,183,154);p.closePath();},1.6);
+      ellipse(ctx,119,154,4.8,5,'#262628',null);ellipse(ctx,201,154,4.8,5,'#262628',null);
+      shape(ctx,null,'#b47b60',p=>{p.moveTo(157,153);p.quadraticCurveTo(149,175,150,185);p.quadraticCurveTo(160,192,170,184);},2.2);
+      shape(ctx,'#824b49','#8f5550',p=>{p.moveTo(137,205);p.quadraticCurveTo(160,211,183,205);p.quadraticCurveTo(161,223,137,205);p.closePath();},1.4);
+      shape(ctx,null,'#ba8068',p=>{p.moveTo(127,219);p.quadraticCurveTo(160,235,193,219);},1.7);
+      ctx.drawImage(hair,0,0);
+    }
+    function drawHair(){
+      const gradient=h.createLinearGradient(90,30,225,140);gradient.addColorStop(0,'#10151b');gradient.addColorStop(.5,'#333b46');gradient.addColorStop(1,'#10151b');
+      shape(h,gradient,'#111820',p=>{p.moveTo(77,147);p.lineTo(75,101);p.quadraticCurveTo(73,65,95,41);p.quadraticCurveTo(120,18,162,27);p.quadraticCurveTo(208,19,230,45);p.quadraticCurveTo(249,68,244,111);p.lineTo(242,145);p.lineTo(226,137);p.lineTo(221,105);p.quadraticCurveTo(219,77,202,72);p.quadraticCurveTo(175,92,131,80);p.quadraticCurveTo(101,88,99,113);p.lineTo(95,138);p.closePath();},2);
+      h.save();h.globalCompositeOperation='source-atop';
+      for(let i=0;i<9;i++){h.strokeStyle='rgba(142,158,177,.25)';h.lineWidth=1.7;h.beginPath();h.moveTo(100+i*13,90);h.quadraticCurveTo(105+i*10,38,170+i*7,33);h.stroke();}
+      h.restore();
+      total=countHair();drawPortrait();
+    }
+    function countHair(){ const d=h.getImageData(0,0,320,320).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>20)n++;return n;}
+    function update(){
+      const remaining=countHair();
+      let ratio=total?Math.min(1,1-remaining/total):0;
+      if(ratio>=.96){h.clearRect(0,0,320,320);ratio=1;complete=true;}
+      const pct=Math.round(ratio*100);
+      $('dgPercent').textContent=pct+'%';$('dgFill').style.width=pct+'%';
+      game.querySelector('[role=progressbar]').setAttribute('aria-valuenow',String(pct));
+      $('dgFinish').disabled=!complete;
+      $('dgKeyboard').disabled=complete;
+      drawPortrait();
+    }
+    function erase(x,y){
+      h.save();h.globalCompositeOperation='destination-out';h.beginPath();h.arc(x,y,21,0,Math.PI*2);h.fill();h.restore();
+    }
+    function pos(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*320/r.width,y:(e.clientY-r.top)*320/r.height};}
+    function stroke(e){const p=pos(e);if(last){const dist=Math.hypot(p.x-last.x,p.y-last.y);const steps=Math.max(1,Math.ceil(dist/8));for(let i=1;i<=steps;i++)erase(last.x+(p.x-last.x)*i/steps,last.y+(p.y-last.y)*i/steps);}else erase(p.x,p.y);last=p;update();}
+    function openGame(){question.hidden=true;game.hidden=false;gate.setAttribute('aria-labelledby','dgGameTitle');$('dgGameTitle').focus();drawHair();}
+    function success(message){question.hidden=true;game.hidden=true;done.hidden=false;gate.setAttribute('aria-labelledby','dgSuccess');$('dgMessage').textContent=message;$('dgSuccess').focus();}
+    $('dgNo').addEventListener('click',openGame);
+    $('dgYes').addEventListener('click',()=>success('Добро пожаловать! Это всего лишь шутка.'));
+    $('dgFinish').addEventListener('click',()=>{if(complete)success('Новая причёска одобрена. Добро пожаловать!');});
+    $('dgEnter').addEventListener('click',()=>{try{sessionStorage.setItem(KEY,'1');}catch(_){}unlock();main?.querySelector('a')?.focus();});
+    canvas.addEventListener('pointerdown',e=>{if(complete)return; e.preventDefault();dragging=true;last=null;canvas.setPointerCapture?.(e.pointerId);stroke(e);});
+    canvas.addEventListener('pointermove',e=>{if(dragging&&!complete){e.preventDefault();stroke(e);}});
+    const stop=()=>{dragging=false;last=null;};
+    canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);
+    $('dgKeyboard').addEventListener('click',()=>{if(complete)return;h.save();h.globalCompositeOperation='destination-out';h.fillRect(0,keyboardRow*25,320,25);h.restore();keyboardRow++;update();});
+    function focusable(){return Array.from(gate.querySelectorAll('button:not([disabled])')).filter(el=>el.getClientRects().length);}
+    gate.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const list=focusable();if(!list.length)return;const first=list[0],end=list[list.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();end.focus();}else if(!e.shiftKey&&document.activeElement===end){e.preventDefault();first.focus();}});
+    $('dgNo').focus();
+  })();
   </script>
 </body>
 </html>
